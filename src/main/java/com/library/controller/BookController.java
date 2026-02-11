@@ -65,4 +65,15 @@ public class BookController {
         BookDTOs.PaginatedBookResponse response = bookService.searchBooks(query, pageable);
         return ResponseEntity.ok(ApiResponse.success(response));
     }
+
+    @GetMapping("/filter")
+    public ResponseEntity<ApiResponse<BookDTOs.PaginatedBookResponse>> getBooksByFilters(
+            @RequestParam(required = false) String author,
+            @RequestParam(required = false) Integer publishedYear,
+            @RequestParam(defaultValue = "0") @Min(0) int page,
+            @RequestParam(defaultValue = "10") @Min(1) @Max(100) int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        BookDTOs.PaginatedBookResponse response = bookService.getBooksByFilters(author, publishedYear, pageable);
+        return ResponseEntity.ok(ApiResponse.success(response));
+    }
 }

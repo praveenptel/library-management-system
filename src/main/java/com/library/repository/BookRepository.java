@@ -23,5 +23,15 @@ public interface BookRepository extends JpaRepository<Book, Long> {
            "OR LOWER(b.author) LIKE LOWER(CONCAT('%', :search, '%'))")
     Page<Book> findByTitleOrAuthorContainingIgnoreCase(@Param("search") String search, Pageable pageable);
 
+    // Filter methods for author and publishedYear
+    Page<Book> findByAuthorContainingIgnoreCase(String author, Pageable pageable);
+
+    Page<Book> findByPublishedYear(Integer publishedYear, Pageable pageable);
+
+    @Query("SELECT b FROM Book b WHERE LOWER(b.author) = LOWER(:author) AND b.publishedYear = :publishedYear")
+    Page<Book> findByAuthorIgnoreCaseAndPublishedYear(@Param("author") String author,
+                                                      @Param("publishedYear") Integer publishedYear,
+                                                      Pageable pageable);
+
     List<Book> findByAvailabilityStatus(Book.AvailabilityStatus status);
 }

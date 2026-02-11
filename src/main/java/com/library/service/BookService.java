@@ -116,6 +116,27 @@ public class BookService {
         return mapToPaginatedResponse(bookPage);
     }
 
+    public BookDTOs.PaginatedBookResponse getBooksByFilters(String author, Integer publishedYear, Pageable pageable) {
+        log.info("Filtering books by author: {}, publishedYear: {}", author, publishedYear);
+        
+        Page<Book> bookPage;
+        
+        if (author != null && publishedYear != null) {
+            // Filter by both author and year
+            bookPage = bookRepository.findByAuthorIgnoreCaseAndPublishedYear(author, publishedYear, pageable);
+        } else if (author != null) {
+            // Filter by author only
+            bookPage = bookRepository.findByAuthorContainingIgnoreCase(author, pageable);
+        } else if (publishedYear != null) {
+            // Filter by year only
+            bookPage = bookRepository.findByPublishedYear(publishedYear, pageable);
+        } else {
+            // No filters, return all
+            bookPage = bookRepository.findAll(pageable);
+        }
+        
+        return mapToPaginatedResponse(bookPage);
+    }
 
     private BookDTOs.BookResponse mapToResponse(Book book) {
         return BookDTOs.BookResponse.builder()
